@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HistoryX Browser</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="browser">
+
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span>🌐</span>
+                <h2>HistoryX</h2>
+            </div>
+
+            <span class="version">Browser Simulator</span>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="navigation">
+
+            <button id="backBtn" title="Back">←</button>
+
+            <button id="forwardBtn" title="Forward">→</button>
+
+            <button id="refreshBtn" title="Refresh">⟳</button>
+
+            <input
+                type="text"
+                id="urlInput"
+                placeholder="Enter website URL..."
+            >
+
+            <button id="visitBtn" class="visit-btn">
+                Visit
+            </button>
+
+            <button id="bookmarkBtn" class="bookmark-btn" title="Add the current page to Bookmarks">
+                ★
+            </button>
+
+        </nav>
+
+        <!-- The two Stacks -->
+        <section class="stacks">
+
+            <div class="stack-box">
+                <span class="stack-label">Back Stack</span>
+                <div class="stack-items" id="backStack"></div>
+            </div>
+
+            <div class="stack-box">
+                <span class="stack-label">Forward Stack</span>
+                <div class="stack-items" id="forwardStack"></div>
+            </div>
+
+        </section>
+
+        <!-- Main Content -->
+        <main class="main-container">
+
+            <section class="page-container">
+
+                <div class="page-content" id="pageContent">
+
+                    <div class="welcome">
+                        <h1>Welcome to HistoryX</h1>
+
+                        <p>
+                            Your simple Browser History Manager.
+                        </p>
+
+                        <p class="hint">
+                            Enter a URL above to visit a page.
+                        </p>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- History Sidebar -->
+            <aside class="sidebar">
+
+                <div class="sidebar-header">
+                    <h3>History</h3>
+
+                    <button id="clearBtn">
+                        Clear All
+                    </button>
+                </div>
+
+                <div class="search-row">
+                    <input type="text" id="historySearch" placeholder="Search history...">
+                    <button id="searchBtn">Search</button>
+                </div>
+
+                <div class="history-list" id="historyList">
+
+                    <p class="empty">
+                        No browsing history yet.
+                    </p>
+
+                </div>
+
+                <div class="sidebar-footer">
+                    <span id="pageCount">0 Pages</span>
+                    <span class="message" id="message"></span>
+                </div>
+
+            </aside>
+
+            <!-- Bookmarks Sidebar -->
+            <aside class="sidebar bookmarks">
+
+                <div class="sidebar-header">
+                    <h3>Bookmarks</h3>
+
+                    <span class="count" id="bookmarkCount">0</span>
+                </div>
+
+                <div class="search-row">
+                    <input type="text" id="bookmarkSearch" placeholder="Search...">
+                    <button id="bookmarkSearchBtn">Search</button>
+                </div>
+
+                <div class="history-list" id="bookmarkList">
+
+                    <p class="empty">
+                        No bookmarks yet.
+                    </p>
+
+                </div>
+
+                <div class="sidebar-footer">
+                    <span class="small-hint">Click ★ to save the current page</span>
+                </div>
+
+            </aside>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <span>HistoryX v1.1</span>
+            <span>Data Structures Project</span>
+        </footer>
+
+    </div>
+
+    <script src="browser.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
