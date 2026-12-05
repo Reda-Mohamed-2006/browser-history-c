@@ -30,20 +30,20 @@ gcc src/main.c src/history.c -o browser
 ./browser
 ```
 
-## Build the shared library for the web UI
+## Run the web UI
+server.py loads the library from its own folder (src/), so build it there.
+
 Windows:
 ```
-gcc -shared -o history.dll src/history.c
+gcc -shared -o src/history.dll src/history.c
+python src/server.py
 ```
 Linux:
 ```
-gcc -shared -fPIC -o libhistory.so src/history.c
-```
-Then run:
-```
+gcc -shared -fPIC -o src/history.so src/history.c
 python src/server.py
 ```
-and open the page in `web/`.
+Then open http://127.0.0.1:8000 in the browser. Do not open index.html directly, the page needs the server.
 
 The compiled library is not committed; it is built from `history.c`.
 
