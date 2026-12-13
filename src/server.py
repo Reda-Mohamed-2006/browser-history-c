@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 # سيرفر محلي بسيط يربط history.dll بصفحة HTML (مكتبة بايثون القياسية فقط)
-import ctypes, json, os, threading
+import ctypes, json, os, threading, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-HOST, PORT = "127.0.0.1", 8000
+HOST = "0.0.0.0" if os.environ.get("PORT") else "127.0.0.1"
+PORT = int(os.environ.get("PORT", 8000))
 BASE = os.path.dirname(os.path.abspath(__file__))
 
 # فولدر الواجهة: web جنب src (DS_Project\web) أو جوه src
@@ -176,6 +177,40 @@ def handle(action, args):
         d["message"] = msg
     return d
 
+import socket, ipaddress
+
+def is_public(url):
+    try:
+        host = urlparse(url).hostname
+        if not host:
+            return False
+        for info in socket.getaddrinfo(host, None):
+            ip = ipaddress.ip_address(info[4][0])
+            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+                return False
+        return True
+    except Exception:
+        return False
+
+def can_embed(url):
+    if not url.lower().startswith(("http://", "https://")) or not is_public(url):
+        return False
+    # True لو الموقع يسمح بعرضه جوه iframe
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=6) as r:
+            xfo = (r.headers.get("X-Frame-Options") or "").strip()
+            csp = (r.headers.get("Content-Security-Policy") or "").lower()
+    except Exception:
+        return False
+    if xfo:
+        return False
+    for part in csp.split(";"):
+        part = part.strip()
+        if part.startswith("frame-ancestors"):
+            return "*" in part.split()[1:]
+    return True
+
 class H(BaseHTTPRequestHandler):
     def _send(self, code, body, ctype="application/json; charset=utf-8"):
         self.send_response(code)
@@ -204,6 +239,11 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlparse(self.path).path
+        if path == "/embed":
+            q = parse_qs(urlparse(self.path).query)
+            ok = can_embed((q.get("url") or [""])[0])
+            self._send(200, json.dumps({"ok": ok}).encode("utf-8"))
+            return
         if path.startswith("/api/"):
             self._api({})
             return

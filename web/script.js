@@ -1,5 +1,6 @@
 let ModuleInstance = null;
 let visitTimes = {};
+let shownURL = null;
 
 function fmtTime(d) {
     return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -217,12 +218,36 @@ function searchBookmarks() {
         : "Website not found in Bookmarks");
 }
 
+const KNOWN = {
+  wikipedia: "wikipedia.org",
+  python: "python.org",
+  mozilla: "mozilla.org",
+};
+
+// يحول اللي اتكتب لرابط كامل للعرض بس (الهيستوري بيحتفظ باللي اتكتب)
+function toFullURL(url) {
+  let u = url.trim();
+
+  if (/^https?:\/\//i.test(u)) return u;
+
+  const host = u.split("/")[0];
+
+  if (!host.includes(".") && host !== "localhost")
+    u = (KNOWN[host.toLowerCase()] || host + ".com") + u.slice(host.length);
+
+  return "https://" + u;
+}
+
 // Display current page
 function displayCurrentPage() {
 
     const url = callC("browser_current_url", "string");
 
     const pageContent = document.getElementById("pageContent");
+
+    if (url === shownURL) return;
+
+    shownURL = url;
 
     if (!url) {
 
@@ -238,17 +263,43 @@ function displayCurrentPage() {
     }
 
     const safeURL = escapeHTML(url);
+    const fullRaw = toFullURL(url);
+    const full = escapeHTML(fullRaw);
 
     pageContent.innerHTML = `
         <div class="welcome">
-            <h1>Page Loaded Successfully!</h1>
-            <p>You are currently visiting:</p>
-            <h2>${safeURL}</h2>
-            <p class="hint">
-                This is a simulated webpage.
-            </p>
+            <h1>Loading…</h1>
+            <p>${safeURL}</p>
         </div>
     `;
+
+    fetch("/embed?url=" + encodeURIComponent(fullRaw))
+      .then((r) => r.json())
+      .then((d) => d.ok)
+      .catch(() => false)
+      .then((ok) => {
+        if (shownURL !== url) return;
+
+        pageContent.innerHTML = ok
+          ? `
+                <div class="site-bar">
+                    <span>${safeURL}</span>
+                    <a href="${full}" target="_blank" rel="noopener">Open in new tab ↗</a>
+                </div>
+                <iframe class="site-frame" src="${full}" referrerpolicy="no-referrer"></iframe>
+            `
+          : `
+                <div class="welcome">
+                    <h1>Page Loaded Successfully!</h1>
+                    <p>You are currently visiting:</p>
+                    <h2>${safeURL}</h2>
+                    <p class="hint">
+                        This site doesn't allow being shown here.
+                        <a href="${full}" target="_blank" rel="noopener">Open it in a new tab ↗</a>
+                    </p>
+                </div>
+            `;
+      });
 
     document.getElementById("urlInput").value = url;
 }
@@ -268,7 +319,7 @@ function displayHistory() {
 
         historyList.innerHTML = `
             <div class="empty">
-                <div class="empty-icon">🕘</div>
+                <div class="empty-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
                 <p>No browsing history yet.</p>
                 <small>Visited pages will show up here.</small>
             </div>
@@ -345,7 +396,7 @@ function displayBookmarks() {
 
         bookmarkList.innerHTML = `
             <div class="empty">
-                <div class="empty-icon">⭐</div>
+                                <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></div>
                 <p>No bookmarks yet.</p>
                 <small>Open a page and click ★ to save it.</small>
             </div>
@@ -472,6 +523,7 @@ function updateInterface() {
 
 // Refresh current display
 function refreshPage() {
+    shownURL = null;
 
     callC("browser_refresh", null);
 
@@ -540,6 +592,33 @@ document.getElementById("bookmarkSearch")
         if (event.key === "Enter")
             searchBookmarks();
     });
+
+    // ===== Side panel =====
+const sidePanel = document.getElementById("sidePanel");
+
+function setPanel(tab) {
+    const open = tab !== null;
+    sidePanel.classList.toggle("open", open);
+    if (open) sidePanel.dataset.tab = tab;
+
+    document.getElementById("railHome").classList.toggle("active", !open);
+    document.getElementById("railHistory").classList.toggle("active", tab === "history");
+    document.getElementById("railBookmarks").classList.toggle("active", tab === "bookmarks");
+    document.getElementById("tabHistory").classList.toggle("active", tab === "history");
+    document.getElementById("tabBookmarks").classList.toggle("active", tab === "bookmarks");
+}
+
+function togglePanel(tab) {
+    const same = sidePanel.classList.contains("open") && sidePanel.dataset.tab === tab;
+    setPanel(same ? null : tab);
+}
+
+document.getElementById("railHome").addEventListener("click", () => setPanel(null));
+document.getElementById("railHistory").addEventListener("click", () => togglePanel("history"));
+document.getElementById("railBookmarks").addEventListener("click", () => togglePanel("bookmarks"));
+document.getElementById("tabHistory").addEventListener("click", () => setPanel("history"));
+document.getElementById("tabBookmarks").addEventListener("click", () => setPanel("bookmarks"));
+document.getElementById("panelClose").addEventListener("click", () => setPanel(null));
 
 // Start application
 initializeBrowser();

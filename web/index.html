@@ -17,7 +17,7 @@
         <!-- Header -->
         <header class="header">
             <div class="logo">
-                <span>🌐</span>
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9db4ff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
                 <h2>HistoryX</h2>
             </div>
 
@@ -66,6 +66,12 @@
 
         <!-- Main Content -->
         <main class="main-container">
+            <!-- Left Rail -->
+            <nav class="rail">
+                <button id="railHome" class="rail-btn active" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>
+                <button id="railHistory" class="rail-btn" title="History"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button>
+                <button id="railBookmarks" class="rail-btn" title="Bookmarks"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Bookmarks</button>
+            </nav>
 
             <section class="page-container">
 
@@ -86,6 +92,15 @@
                 </div>
 
             </section>
+
+            <!-- Side Panel -->
+            <div class="side-panel" id="sidePanel" data-tab="history">
+
+            <div class="panel-tabs">
+                <button id="tabHistory" class="tab active">History</button>
+                <button id="tabBookmarks" class="tab">Bookmarks</button>
+                <button id="panelClose" class="panel-close" title="Close">×</button>
+            </div>
 
             <!-- History Sidebar -->
             <aside class="sidebar">
@@ -145,6 +160,7 @@
                 </div>
 
             </aside>
+            </div>
 
         </main>
 
