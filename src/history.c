@@ -1,3 +1,6 @@
+// ============================
+// = Person 1 + -> history.h
+// ============================
 #include <stdio.h>
 #include <stdlib.h>
 #include "history.h"
@@ -42,6 +45,10 @@ int isSameText(const char* a, const char* b) {
 
     return 0;
 }
+
+// ============================
+// = Person 2
+// ============================
 
 // ===== Stack functions =====
 
@@ -130,6 +137,10 @@ void saveInStack(struct Stack* s, const char* url) {
     stackPush(s, url);
 }
 
+// ============================
+// = Person 3
+// ============================
+
 // ===== History functions (Doubly Linked List) =====
 
 // Create a new node and copy the url inside it
@@ -195,6 +206,10 @@ struct Node* findNode(const char* url) {
 
     return NULL;
 }
+
+// ============================
+// = Person 4 + 9
+// ============================
 
 // Delete a page from the history by its url
 int deleteHistory(const char* url) {
@@ -324,6 +339,10 @@ void clearHistory(void) {
     tail = NULL;
 }
 
+// ============================
+// = Person 5 + 6 + 9
+// ============================
+
 // ===== Browser operations =====
 
 // Start again from zero: empty history, empty stacks, no current page
@@ -445,6 +464,10 @@ void displayStacks(void) {
     stackDisplay(&forwardStack);
 }
 
+// ============================
+// = Person 7
+// ============================
+
 // ===== Bookmark functions (Doubly Linked List) =====
 
 // Create a new bookmark node and copy the url inside it
@@ -533,6 +556,10 @@ int deleteBookmark(const char* url) {
     return 1;
 }
 
+// ============================
+// = Person 8
+// ============================
+
 // Search a page in the bookmarks
 int searchBookmark(const char* url) {
     struct Bookmark* node = findBookmark(url);
@@ -617,3 +644,7 @@ const char* getBookmarkURL(int index) {
 void initBookmarks(void) {
     clearBookmarks();
 }
+
+// ============================
+// = Person 10 -> main.c
+// ============================
